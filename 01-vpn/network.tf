@@ -84,4 +84,10 @@ resource "azurerm_network_security_group" "workload" {
 resource "azurerm_subnet_network_security_group_association" "workload" {
   subnet_id                 = azurerm_subnet.workload.id
   network_security_group_id = azurerm_network_security_group.workload.id
+
+  # Azure locks the VNet while the gateway builds (~30 min), so the default
+  # 30m create timeout can expire before the association gets its turn.
+  timeouts {
+    create = "60m"
+  }
 }
